@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminder </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #FDFBF7;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A202C;
+            --text-secondary: #4A5568;
+            --accent-blue: #1D4ED8;
+            --accent-blue-hover: #1E40AF;
+            --success-green: #15803D;
+            --success-bg: #DCFCE7;
+            --warning-amber: #B45309;
+            --warning-bg: #FEF3C7;
+            --danger-red: #B91C1C;
+            --danger-bg: #FEE2E2;
+            --border-color: #CBD5E1;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 20px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header & Orologio */
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 3px solid var(--accent-blue);
+            padding: 24px 20px;
+            text-align: center;
+            border-radius: 0 0 24px 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .app-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .clock-display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+            margin: 8px 0;
+        }
+
+        .date-display {
+            font-size: 1.35rem;
+            color: var(--text-secondary);
+            text-transform: capitalize;
+        }
+
+        /* Pulsanti Principali */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .btn-secondary {
+            background-color: #E2E8F0;
+            color: var(--text-primary);
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #CBD5E1;
+        }
+
+        .btn-success {
+            background-color: var(--success-green);
+            color: #FFFFFF;
+            padding: 16px 20px;
+            font-size: 1.25rem;
+        }
+
+        .btn-success:hover {
+            background-color: #166534;
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            color: var(--danger-red);
+            border: 2px solid var(--danger-red);
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            width: auto;
+        }
+
+        /* Sezioni */
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 28px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        /* Schede Promemoria */
+        .reminder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .reminder-card {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-left: 10px solid var(--accent-blue);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .reminder-card.cat-medicine { border-left-color: #0284C7; }
+        .reminder-card.cat-medico { border-left-color: #D97706; }
+        .reminder-card.cat-compleanno { border-left-color: #DB2777; }
+        .reminder-card.cat-altro { border-left-color: #4F46E5; }
+
+        .reminder-card.completed {
+            background-color: var(--success-bg);
+            border-color: var(--success-green);
+            border-left-color: var(--success-green);
+            opacity: 0.9;
+        }
+
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .reminder-time {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background-color: #F1F5F9;
+            padding: 6px 14px;
+            border-radius: 12px;
+            color: var(--text-primary);
+        }
+
+        .reminder-category {
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background-color: #E0F2FE;
+            color: #0369A1;
+        }
+
+        .cat-medico .reminder-category { background-color: #FEF3C7; color: #B45309; }
+        .cat-compleanno .reminder-category { background-color: #FCE7F3; color: #BE185D; }
+        .cat-altro .reminder-category { background-color: #E0E7FF; color: #3730A3; }
+
+        .reminder-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .reminder-notes {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .reminder-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .completed-badge {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--success-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        /* Messaggio Feedback */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--success-green);
+            color: white;
+            padding: 18px 28px;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            z-index: 900;
+            display: none;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        /* Contatti Rapidi */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 550px) {
+            .contacts-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .contact-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-btn.emergency {
+            border-color: var(--danger-red);
+            background-color: var(--danger-bg);
+            color: var(--danger-red);
+        }
+
+        /* Modali (Nuovo Promemoria & Allarme) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 28px;
+            width: 100%;
+            max-width: 540px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            font-family: inherit;
+            font-size: 1.3rem;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background-color: #F8FAFC;
+            color: var(--text-primary);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background-color: #FFFFFF;
+        }
+
+        /* Allarme a schermo intero */
+        .alarm-box {
+            border: 6px solid var(--warning-amber);
+            text-align: center;
+            animation: pulseBorder 1.5s infinite;
+        }
+
+        @keyframes pulseBorder {
+            0% { border-color: #D97706; }
+            50% { border-color: #EF4444; }
+            100% { border-color: #D97706; }
+        }
+
+        .alarm-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+        }
+
+        .alarm-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--danger-red);
+            margin-bottom: 8px;
+        }
+
+        .alarm-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="app-title">🔔 Reminder</div>
+    <div class="clock-display" id="live-clock">00:00</div>
+    <div class="date-display" id="live-date">Caricamento data...</div>
+</header>
+
+<main class="container">
+    <!-- Pulsanti Azione Rapida -->
+    <button class="btn btn-primary" onclick="openAddModal()">
+        ➕ Aggiungi Nuovo Promemoria
+    </button>
+    <button class="btn btn-secondary" onclick="testAlarm()">
+        🔊 Testa Avviso Sonoro
+    </button>
+
+    <!-- Lista Impegni di Oggi -->
+    <h2 class="section-title">📋 I tuoi impegni di oggi</h2>
+    <div class="reminder-list" id="reminder-list">
+        <!-- Generato via JavaScript -->
+    </div>
+
+    <!-- Contatti Rapidi -->
+    <h2 class="section-title">📞 Chiama Subito</h2>
+    <div class="contacts-grid">
+        <a href="tel:+393330000001" class="contact-btn">👩 Chiama Figlia (Maria)</a>
+        <a href="tel:+393330000002" class="contact-btn">👨 Chiama Figlio (Luca)</a>
+        <a href="tel:+390810000000" class="contact-btn">🩺 Medico di Base</a>
+        <a href="tel:112" class="contact-btn emergency">🚨 Emergenza (112)</a>
+    </div>
+</main>
+
+<!-- Modale Aggiungi Promemoria -->
+<div class="modal-overlay" id="add-modal">
+    <div class="modal-box">
+        <h3 class="modal-title">Nuovo Promemoria</h3>
+        <form id="reminder-form" onsubmit="saveReminder(event)">
+            <div class="form-group">
+                <label for="rem-category">Tipo di impegno:</label>
+                <select id="rem-category" required>
+                    <option value="medicine">💊 Medicina / Compressa</option>
+                    <option value="medico">🩺 Visita Medica</option>
+                    <option value="compleanno">🎂 Compleanno / Ricorrenza</option>
+                    <option value="altro">📌 Altro impegno</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="rem-title">Cosa devi ricordare?</label>
+                <input type="text" id="rem-title" placeholder="Es. Prendere pastiglia pressione" required>
+            </div>
+
+            <div class="form-group">
+                <label for="rem-time">A che ora?</label>
+                <input type="time" id="rem-time" required>
+            </div>
+
+            <div class="form-group">
+                <label for="rem-notes">Note aggiuntive (facoltativo):</label>
+                <input type="text" id="rem-notes" placeholder="Es. Dopo colazione con un bicchiere d'acqua">
+            </div>
+
+            <button type="submit" class="btn btn-success">💾 Salva Promemoria</button>
+            <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Annulla</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modale Allarme Attivo -->
+<div class="modal-overlay" id="alarm-modal">
+    <div class="modal-box alarm-box">
+        <div class="alarm-icon">⏰</div>
+        <div class="alarm-time" id="alarm-modal-time">08:30</div>
+        <div class="alarm-text" id="alarm-modal-title">È ora di prendere la compressa!</div>
+        <p id="alarm-modal-notes" style="font-size: 1.3rem; margin-bottom: 24px; color: #4A5568;"></p>
+
+        <button class="btn btn-success" onclick="confirmAlarmDone()">
+            ✓ Ho Fatto! (Spegni Avviso)
+        </button>
+        <button class="btn btn-secondary" onclick="snoozeAlarm()">
+            ⏳ Ricordamelo tra 10 minuti
+        </button>
+    </div>
+</div>
+
+<!-- Messaggio Toast di conferma -->
+<div class="toast" id="toast-msg">Ottimo lavoro! Impegno completato.</div>
+
+<script>
+    // Dati iniziali di esempio
+    const defaultReminders = [
+        {
+            id: 1,
+            category: 'medicine',
+            title: 'Compressa per la pressione (rossa)',
+            time: '08:30',
+            notes: 'Prendere dopo colazione con un bicchiere d\'acqua',
+            completed: false,
+            triggeredToday: false
+        },
+        {
+            id: 2,
+            category: 'compleanno',
+            title: 'Compleanno della nipote Sofia 🎂',
+            time: '11:00',
+            notes: 'Chiamarla per farle gli auguri (compie 12 anni!)',
+            completed: false,
+            triggeredToday: false
+        },
+        {
+            id: 3,
+            category: 'medico',
+            title: 'Visita dal Dott. Rossi',
+            time: '16:30',
+            notes: 'Portare tessera sanitaria e analisi del sangue',
+            completed: false,
+            triggeredToday: false
+        },
+        {
+            id: 4,
+            category: 'medicine',
+            title: 'Vitamina D',
+            time: '20:00',
+            notes: 'Subito dopo cena',
+            completed: false,
+            triggeredToday: false
+        }
+    ];
+
+    let reminders = JSON.parse(localStorage.getItem('reminder_app_data')) || defaultReminders;
+    let activeAlarmId = null;
+    let audioInterval = null;
+
+    // Aggiornamento Orologio e Data
+    function updateClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const currentTimeStr = `${hours}:${minutes}`;
+
+        document.getElementById('live-clock').textContent = currentTimeStr;
+
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('live-date').textContent = now.toLocaleDateString('it-IT', options);
+
+        // Controllo scadenza promemoria al secondo 00
+        if (now.getSeconds() === 0) {
+            checkReminders(currentTimeStr);
+        }
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Generazione suono dolce via Web Audio API
+    function playGentleChime() {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.25);
+
+                gain.gain.setValueAtTime(0.01, ctx.currentTime + idx * 0.25);
+                gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + idx * 0.25 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.25 + 0.6);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(ctx.currentTime + idx * 0.25);
+                osc.stop(ctx.currentTime + idx * 0.25 + 0.65);
+            });
+        } catch (e) {
+            console.log('Audio non supportato o bloccato dal browser:', e);
+        }
+    }
+
+    function startAlarmSound() {
+        playGentleChime();
+        audioInterval = setInterval(playGentleChime, 3500);
+    }
+
+    function stopAlarmSound() {
+        if (audioInterval) {
+            clearInterval(audioInterval);
+            audioInterval = null;
+        }
+    }
+
+    // Controllo Allarmi
+    function checkReminders(currentTimeStr) {
+        const due = reminders.find(r => r.time === currentTimeStr && !r.completed && !r.triggeredToday);
+        if (due) {
+            due.triggeredToday = true;
+            saveData();
+            triggerAlarmModal(due);
+        }
+    }
+
+    function triggerAlarmModal(reminder) {
+        activeAlarmId = reminder.id;
+        document.getElementById('alarm-modal-time').textContent = reminder.time;
+        document.getElementById('alarm-modal-title').textContent = reminder.title;
+        document.getElementById('alarm-modal-notes').textContent = reminder.notes || '';
+        document.getElementById('alarm-modal').style.display = 'flex';
+        startAlarmSound();
+    }
+
+    function testAlarm() {
+        triggerAlarmModal({
+            id: null,
+            time: document.getElementById('live-clock').textContent,
+            title: 'Prova Avviso: Prendere la compressa',
+            notes: 'Questo è un esempio di come suonerà e apparirà il promemoria.'
+        });
+    }
+
+    function confirmAlarmDone() {
+        stopAlarmSound();
+        document.getElementById('alarm-modal').style.display = 'none';
+        if (activeAlarmId !== null) {
+            markAsDone(activeAlarmId);
+            activeAlarmId = null;
+        }
+    }
+
+    function snoozeAlarm() {
+        stopAlarmSound();
+        document.getElementById('alarm-modal').style.display = 'none';
+        if (activeAlarmId !== null) {
+            const rem = reminders.find(r => r.id === activeAlarmId);
+            if (rem) {
+                const [h, m] = rem.time.split(':').map(Number);
+                const date = new Date();
+                date.setHours(h, m + 10);
+                rem.time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                rem.triggeredToday = false;
+                saveData();
+                renderReminders();
+                showToast(`⏳ Posticipato alle ${rem.time}`);
+            }
+            activeAlarmId = null;
+        }
+    }
+
+    // Salvataggio e Rendering Lista
+    function saveData() {
+        localStorage.setItem('reminder_app_data', JSON.stringify(reminders));
+    }
+
+    function getCategoryLabel(cat) {
+        switch (cat) {
+            case 'medicine': return '💊 Medicina';
+            case 'medico': return '🩺 Visita Medica';
+            case 'compleanno': return '🎂 Compleanno';
+            default: return '📌 Impegno';
+        }
+    }
+
+    function renderReminders() {
+        const listEl = document.getElementById('reminder-list');
+        listEl.innerHTML = '';
+
+        // Ordina per orario
+        const sorted = [...reminders].sort((a, b) => a.time.localeCompare(b.time));
+
+        if (sorted.length === 0) {
+            listEl.innerHTML = `<p style="text-align:center; padding: 24px; color: #4A5568;">Nessun promemoria per oggi. Premi il pulsante blu in alto per aggiungerne uno.</p>`;
+            return;
+        }
+
+        sorted.forEach(rem => {
+            const card = document.createElement('div');
+            card.className = `reminder-card cat-${rem.category} ${rem.completed ? 'completed' : ''}`;
+
+            card.innerHTML = `
+          <div class="reminder-header">
+            <span class="reminder-time">🕒 ${rem.time}</span>
+            <span class="reminder-category">${getCategoryLabel(rem.category)}</span>
+          </div>
+          <div class="reminder-title">${rem.title}</div>
+          ${rem.notes ? `<div class="reminder-notes">${rem.notes}</div>` : ''}
+          <div class="reminder-actions">
+            ${
+                rem.completed
+                    ? `<div class="completed-badge">✅ Fatto! Ottimo lavoro</div>`
+                    : `<button class="btn btn-success" onclick="markAsDone(${rem.id})">✓ Segna Fatto</button>`
+            }
+            <button class="btn btn-delete" onclick="deleteReminder(${rem.id})" title="Elimina">🗑️</button>
+          </div>
+        `;
+            listEl.appendChild(card);
+        });
+    }
+
+    function markAsDone(id) {
+        const rem = reminders.find(r => r.id === id);
+        if (rem) {
+            rem.completed = true;
+            saveData();
+            renderReminders();
+            showToast('✅ Ottimo lavoro! Impegno completato.');
+        }
+    }
+
+    function deleteReminder(id) {
+        if (confirm('Vuoi davvero eliminare questo promemoria?')) {
+            reminders = reminders.filter(r => r.id !== id);
+            saveData();
+            renderReminders();
+        }
+    }
+
+    // Gestione Modale Aggiunta
+    function openAddModal() {
+        document.getElementById('add-modal').style.display = 'flex';
+    }
+
+    function closeAddModal() {
+        document.getElementById('add-modal').style.display = 'none';
+        document.getElementById('reminder-form').reset();
+    }
+
+    function saveReminder(e) {
+        e.preventDefault();
+        const category = document.getElementById('rem-category').value;
+        const title = document.getElementById('rem-title').value.trim();
+        const time = document.getElementById('rem-time').value;
+        const notes = document.getElementById('rem-notes').value.trim();
+
+        reminders.push({
+            id: Date.now(),
+            category,
+            title,
+            time,
+            notes,
+            completed: false,
+            triggeredToday: false
+        });
+
+        saveData();
+        renderReminders();
+        closeAddModal();
+        showToast('💾 Nuovo promemoria salvato!');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast-msg');
+        toast.textContent = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3500);
+    }
+
+    // Avvio iniziale
+    renderReminders();
+    let audioCtx = null;
+
+    // Sblocca l'audio al primo tocco/clic dell'utente sulla pagina
+    document.addEventListener('click', () => {
+        if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }, { once: true });
+
+    function playGentleChime() {
+        try {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.25);
+
+                gain.gain.setValueAtTime(0.01, audioCtx.currentTime + idx * 0.25);
+                gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + idx * 0.25 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.25 + 0.6);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + idx * 0.25);
+                osc.stop(audioCtx.currentTime + idx * 0.25 + 0.65);
+            });
+        } catch (e) {
+            console.warn('Audio bloccato dal browser:', e);
+        }
+    }
+</script>
+</body>
+</html>
